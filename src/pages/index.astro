@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 
 const books = await getCollection('books');
 const publishedBooks = books.filter(b => b.data.status === 'published');
+const comingSoonBooks = books.filter(b => b.data.status === 'coming-soon');
 const authorUrl = 'https://www.amazon.com/stores/CarverPrints-Publishing/author/B0GX42S53N';
 
 const categoryLabels: Record<string, string> = {
@@ -74,6 +75,36 @@ const categoryLabels: Record<string, string> = {
       </div>
     </div>
   </section>
+
+  <!-- COMING SOON -->
+  {comingSoonBooks.length > 0 && (
+    <section class="py-16 px-5">
+      <div class="max-w-6xl mx-auto">
+        <h2 class="text-3xl font-bold mb-2 reveal" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+          Coming Soon
+        </h2>
+        <p class="text-[var(--color-muted)] mb-10 reveal">
+          New themes launching soon. Sign up for updates so you don't miss a release.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {comingSoonBooks.map((book) => (
+            <div class="book-card reveal" style="opacity: 0.75;">
+              <div class="p-5">
+                <div class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-3" style="background: var(--color-accent); color: white;">
+                  Coming Soon
+                </div>
+                <div class="text-lg font-bold leading-snug mb-1">{book.data.title}</div>
+                {book.data.volume && (
+                  <div class="text-sm text-[var(--color-muted)] mb-2">Volume {book.data.volume}</div>
+                )}
+                <p class="text-sm text-[var(--color-muted)]">{book.data.description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   <!-- ABOUT -->
   <section id="about" class="py-16 px-5">
