@@ -1,17 +1,96 @@
 ---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
 
+const books = await getCollection('books');
+const publishedBooks = books.filter(b => b.data.status === 'published');
+const authorUrl = 'https://www.amazon.com/stores/CarverPrints-Publishing/author/B0GX42S53N';
+
+const categoryLabels: Record<string, string> = {
+  'word-search': 'Word Search',
+  'sudoku': 'Sudoku',
+  'cryptograms': 'Cryptograms',
+  'variety': 'Variety',
+  'activity': 'Activity Books',
+};
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Base title="CarverPrints — Large Print Puzzle Books for Adults & Seniors">
+
+  <!-- HERO -->
+  <section class="py-20 px-5">
+    <div class="max-w-4xl mx-auto text-center">
+      <h1 class="text-5xl md:text-6xl font-extrabold tracking-tight leading-tight mb-6 reveal" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+        Puzzle Books That<br/>
+        <span class="text-[var(--color-accent)]">Spark Joy</span>
+      </h1>
+      <p class="text-xl text-[var(--color-muted)] max-w-2xl mx-auto mb-10 reveal">
+        Large print word search, sudoku, and cryptogram puzzle books for adults and seniors.
+        Beautifully themed. Generously sized. Always with complete solutions.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-4 justify-center reveal">
+        <a href="#books" class="btn-primary text-lg !py-3 !px-8">
+          Browse Our Books
+        </a>
+        <a href={authorUrl} target="_blank" rel="noopener"
+           class="inline-flex items-center gap-2 px-8 py-3 rounded-lg border-2 border-[var(--color-border)] font-semibold hover:border-[var(--color-accent)] transition-colors">
+          Shop on Amazon &rarr;
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKS GRID -->
+  <section id="books" class="py-16 px-5">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="text-3xl font-bold mb-2 reveal" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+        Our Books
+      </h2>
+      <p class="text-[var(--color-muted)] mb-10 reveal">
+        Every book features large print formatting, themed content, and complete solutions.
+      </p>
+
+      {publishedBooks.length === 0 && (
+        <p class="text-center text-[var(--color-muted)] py-20">Books coming soon — check back shortly!</p>
+      )}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {publishedBooks.map((book) => (
+          <a href={book.data.amazonUrl || '#'} target="_blank" rel="noopener sponsored"
+             class="book-card reveal">
+            <div class="aspect-[3/4] overflow-hidden flex items-center justify-center" style="background: var(--color-warm-white);">
+              <img src={book.data.coverImage} alt={book.data.title}
+                   class="w-full h-full object-cover" loading="lazy" />
+            </div>
+            <div class="p-5">
+              <p class="text-sm text-[var(--color-muted)] mb-3 line-clamp-2">{book.data.description}</p>
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-lg">${book.data.price.toFixed(2)}</span>
+                <span class="text-sm font-semibold text-[var(--color-accent-hover)]">Buy on Amazon &rarr;</span>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="py-16 px-5">
+    <div class="max-w-3xl mx-auto text-center reveal">
+      <h2 class="text-3xl font-bold mb-6" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+        About CarverPrints
+      </h2>
+      <p class="text-[var(--color-muted)] text-lg leading-relaxed mb-4">
+        CarverPrints was founded on a simple belief: puzzle books should be beautiful, thoughtful, and packed with real content — never random filler.
+      </p>
+      <p class="text-[var(--color-muted)] text-lg leading-relaxed mb-8">
+        Every book in our collection features hand-curated words, large print formatting, and complete solutions. Whether you love the Bible, animals, cooking, true crime, travel, or wellness — there's a CarverPrints book waiting for you.
+      </p>
+      <a href={authorUrl} target="_blank" rel="noopener" class="btn-primary">
+        Explore All Books on Amazon
+      </a>
+    </div>
+  </section>
+
+</Base>

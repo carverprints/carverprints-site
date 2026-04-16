@@ -1,0 +1,141 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const books = await getCollection('books');
+  return books.map(book => ({
+    params: { slug: book.id },
+    props: { book },
+  }));
+}
+
+const { book } = Astro.props;
+const { Content } = await render(book);
+const authorUrl = 'https://www.amazon.com/stores/CarverPrints-Publishing/author/B0GX42S53N';
+
+const categoryLabels: Record<string, string> = {
+  'word-search': 'Word Search',
+  'sudoku': 'Sudoku',
+  'cryptograms': 'Cryptograms',
+  'variety': 'Variety',
+  'activity': 'Activity Books',
+};
+
+// Get sibling books in same series
+const allBooks = await getCollection('books');
+const siblings = allBooks.filter(b =>
+  b.data.series === book.data.series && b.id !== book.id
+);
+---
+
+<Base title={`${book.data.title}${book.data.volume ? ` — Volume ${book.data.volume}` : ''} | CarverPrints`} description={book.data.metaDescription || book.data.description}>
+
+  <article class="max-w-4xl mx-auto px-5 py-12">
+    <!-- Breadcrumbs -->
+    <nav class="text-sm text-[var(--color-muted)] mb-8">
+      <a href="/" class="hover:text-[var(--color-charcoal)] transition-colors">Home</a>
+      <span class="mx-2">/</span>
+      <a href="/#books" class="hover:text-[var(--color-charcoal)] transition-colors">Books</a>
+      <span class="mx-2">/</span>
+      <span class="text-[var(--color-charcoal)]">{book.data.title}</span>
+    </nav>
+
+    <!-- Hero -->
+    <div class="grid md:grid-cols-[300px_1fr] gap-10 mb-12">
+      <!-- Cover placeholder -->
+      <div class="aspect-[3/4] bg-[var(--color-warm-white)] rounded-xl border border-[var(--color-border)] flex items-center justify-center">
+        <div class="text-center p-6">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent)] mb-3">
+            {categoryLabels[book.data.category]}
+          </div>
+          <div class="text-lg font-bold">{book.data.title}</div>
+          {book.data.volume && <div class="text-sm text-[var(--color-muted)] mt-1">Volume {book.data.volume}</div>}
+        </div>
+      </div>
+
+      <!-- Details -->
+      <div>
+        <div class="text-sm font-semibold uppercase tracking-wider text-[var(--color-accent)] mb-2">
+          {book.data.series}
+          {book.data.volume && ` · Volume ${book.data.volume}`}
+        </div>
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight mb-3" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+          {book.data.title}
+        </h1>
+        <p class="text-lg text-[var(--color-muted)] mb-2">{book.data.subtitle}</p>
+        <p class="text-sm text-[var(--color-muted)] mb-6">by {book.data.author}</p>
+
+        <!-- Stats -->
+        <div class="flex flex-wrap gap-4 mb-6 text-sm">
+          <div class="px-3 py-1.5 bg-[var(--color-warm-white)] rounded-lg border border-[var(--color-border)]">
+            {book.data.puzzleCount} puzzles
+          </div>
+          <div class="px-3 py-1.5 bg-[var(--color-warm-white)] rounded-lg border border-[var(--color-border)]">
+            {book.data.pageCount} pages
+          </div>
+          <div class="px-3 py-1.5 bg-[var(--color-warm-white)] rounded-lg border border-[var(--color-border)]">
+            Large Print
+          </div>
+          <div class="px-3 py-1.5 bg-[var(--color-warm-white)] rounded-lg border border-[var(--color-border)]">
+            8.5" × 11"
+          </div>
+        </div>
+
+        <!-- Price + CTA -->
+        <div class="flex items-center gap-4 mb-6">
+          <span class="text-3xl font-extrabold">${book.data.price.toFixed(2)}</span>
+          {book.data.amazonUrl && (
+            <a href={book.data.amazonUrl} target="_blank" rel="noopener sponsored" class="btn-primary text-lg">
+              Buy on Amazon
+            </a>
+          )}
+        </div>
+
+        {book.data.solutionUrl && (
+          <a href={book.data.solutionUrl} target="_blank" rel="noopener"
+             class="text-sm text-[var(--color-accent-hover)] font-medium hover:underline">
+            View puzzle solutions online →
+          </a>
+        )}
+      </div>
+    </div>
+
+    <!-- Description -->
+    <section class="prose prose-lg max-w-none mb-12">
+      <Content />
+    </section>
+
+    <!-- Siblings in series -->
+    {siblings.length > 0 && (
+      <section class="mb-12">
+        <h2 class="text-2xl font-bold mb-6" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+          More in the {book.data.series} series
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {siblings.map(sib => (
+            <a href={`/books/${sib.id}/`}
+               class="book-card p-5 bg-white rounded-xl border border-[var(--color-border)]">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--color-accent)] mb-1">
+                {sib.data.volume ? `Volume ${sib.data.volume}` : sib.data.category}
+              </div>
+              <div class="font-bold mb-2">{sib.data.title}</div>
+              <div class="text-sm text-[var(--color-muted)]">{sib.data.description}</div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Author section -->
+    <section class="text-center py-10 border-t border-[var(--color-border)]">
+      <p class="text-[var(--color-muted)] mb-4">
+        Explore all books from CarverPrints Publishing on Amazon
+      </p>
+      <a href={authorUrl} target="_blank" rel="noopener" class="btn-primary">
+        Visit Our Amazon Store
+      </a>
+    </section>
+  </article>
+
+</Base>
